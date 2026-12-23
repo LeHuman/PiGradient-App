@@ -1,0 +1,86 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve version
+        id: version
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            # Tags look like vX.Y.Z (leading v optional).
+            ver="${{ github.ref_name }}"
+            version="${ver#v}"
+            IFS=. read -r major minor patch <<< "$version"
+            code=$((10#$major * 10000 + 10#$minor * 100 + 10#$patch))
+          else
+            version="0.0.0+sha.${GITHUB_SHA:0:7}"
+            code=$((1000000 + ${{ github.run_number }}))
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      # Sign with the same debug keystore as local builds (base64 secret), so
+      # CI APKs upgrade in place over locally-installed builds without an
+      # INSTALL_FAILED_UPDATE_INCOMPATIBLE signature mismatch. The path is
+      # passed explicitly because runner images redirect the Android prefs dir.
+      - name: Restore debug signing keystore
+        run: |
+          printf '%s' "${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/debug.keystore"
+          sha256sum "$RUNNER_TEMP/debug.keystore"
+
+      - name: Run unit tests and build debug APK
+        run: >-
+          ./gradlew testDebugUnitTest assembleDebug --no-daemon
+          -PversionName=${{ steps.version.outputs.version }}
+          -PversionCode=${{ steps.version.outputs.code }}
+          -PdebugKeystoreFile=$RUNNER_TEMP/debug.keystore
+
+      - name: Stage versioned APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk "PiGradient-App_${{ steps.version.outputs.version }}.apk"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pigradient-app-apk
+          path: PiGradient-App_*.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    if: github.ref_type == 'tag'
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: pigradient-app-apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: PiGradient-App_*.apk
+          generate_release_notes: true

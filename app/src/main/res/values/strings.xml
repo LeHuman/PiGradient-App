@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">PiGradient App</string>
+    <string name="widget_description">Live indoor air quality (Worst of AQI/VOC/CO₂, PM2.5, Temperature, Humidity) from your local PiGradient gateway.</string>
+    <string name="setup_title">Connect PiGradient Gateway</string>
+    <string name="setup_subtitle">Enter the local LAN or Tailscale URL of your Raspberry Pi telemetry gateway.</string>
+    <string name="setup_security_note">Uses local HTTP on your trusted home network or encrypted VPN tunnel. Never sends data to third-party servers.</string>
+    <string name="setup_url_label">Gateway Base URL</string>
+    <string name="setup_url_hint">http://raspberrypi.local:8080</string>
+    <string name="setup_test_save">Test &amp; Save Gateway</string>
+    <string name="hub_title">PiGradient</string>
+    <string name="tab_live">Live</string>
+    <string name="tab_widgets">Widgets</string>
+    <string name="tab_config">Config</string>
+    <string name="pin_widget_cta">Add Widget to Home Screen</string>
+    <string name="configure_widget_title">Configure Widget</string>
+    <string name="settings_title">Gateway &amp; Widget Settings</string>
+    <string name="channel_live_name">Live Home-Screen Stream</string>
+    <string name="channel_live_desc">Keeps home-screen widgets updated every 5 seconds while connected to home Wi-Fi.</string>
+    <string name="channel_alert_name">Air Quality Alerts</string>
+    <string name="channel_alert_desc">Local alerts when indoor CO₂ reaches ≥1400 ppm or PM2.5 AQI reaches ≥101.</string>
+</resources>
