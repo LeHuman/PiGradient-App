@@ -16,8 +16,8 @@ android {
     // CI passes -PversionName/-PversionCode: tag builds use the tag
     // version and a monotonic semver-derived code; local fallbacks track the
     // latest release so local debug builds still install over a released one.
-    versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 10100
-    versionName = (project.findProperty("versionName") as String?) ?: "1.1.0"
+    versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 10101
+    versionName = (project.findProperty("versionName") as String?) ?: "1.1.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
